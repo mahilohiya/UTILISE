@@ -5,6 +5,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { BookOpen, Loader2 } from "lucide-react";
 
+const DEMO_ACCOUNTS = [
+  { label: "Student", email: "student@msrit.edu" },
+  { label: "Faculty", email: "faculty@msrit.edu" },
+  { label: "Librarian", email: "librarian@msrit.edu" },
+  { label: "Admin", email: "admin@msrit.edu" },
+];
+
 export default function LoginPage() {
   const [email, setEmail] = useState("student@msrit.edu");
   const [password, setPassword] = useState("password123");
@@ -16,18 +23,27 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
+    try {
+      const result = await signIn("credentials", {
+        email: email.trim().toLowerCase(),
+        password,
+        redirect: false,
+      });
 
-    setLoading(false);
-    if (result?.error) {
-      setError(result.error);
-      return;
+      setLoading(false);
+      if (result?.error) {
+        setError(
+          result.error === "CredentialsSignin"
+            ? "Invalid email or password."
+            : result.error
+        );
+        return;
+      }
+      window.location.href = "/dashboard";
+    } catch {
+      setLoading(false);
+      setError("Unable to sign in. Please try again.");
     }
-    window.location.href = "/dashboard";
   }
 
   return (
@@ -78,9 +94,25 @@ export default function LoginPage() {
             Sign In
           </button>
 
-          <div className="text-xs text-slate-400 border-t pt-4 space-y-1">
-            <p>Demo accounts (password: password123):</p>
-            <p>student@msrit.edu · librarian@msrit.edu · admin@msrit.edu</p>
+          <div className="text-xs text-slate-500 border-t pt-4 space-y-2">
+            <p className="font-medium">Demo accounts (password: <code className="bg-slate-100 px-1.5 py-0.5 rounded">password123</code>):</p>
+            <div className="grid grid-cols-2 gap-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.email}
+                  type="button"
+                  onClick={() => {
+                    setEmail(acc.email);
+                    setPassword("password123");
+                    setError("");
+                  }}
+                  className="text-left px-2.5 py-1.5 rounded-md border border-slate-200 hover:border-primary hover:bg-primary/5 transition-colors"
+                >
+                  <span className="block font-medium text-slate-700">{acc.label}</span>
+                  <span className="block text-[11px] text-slate-400 truncate">{acc.email}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </form>
       </div>

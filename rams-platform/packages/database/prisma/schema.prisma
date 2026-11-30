@@ -190,6 +190,9 @@ model BookCopy {
   barcode      String         @unique
   status       BookCopyStatus @default(AVAILABLE)
   issueRecords IssueRecord[]
+  reservations Reservation[]
+
+  @@index([bookId, status])
 }
 
 model IssueRecord {
@@ -209,12 +212,16 @@ model IssueRecord {
 
   @@index([userId, status])
   @@index([dueDate, status])
+  @@index([status, dueDate])
+  @@index([issueDate])
 }
 
 model Reservation {
   id          String            @id @default(cuid())
   bookId      String
   book        Book              @relation(fields: [bookId], references: [id])
+  bookCopyId  String?
+  bookCopy    BookCopy?         @relation(fields: [bookCopyId], references: [id])
   userId      String
   user        User              @relation(fields: [userId], references: [id])
   requestedAt DateTime          @default(now())
@@ -224,6 +231,8 @@ model Reservation {
 
   @@index([bookId, status])
   @@index([userId, status])
+  @@index([bookId, userId, status])
+  @@index([status, holdUntil])
 }
 
 model FineRule {
@@ -252,9 +261,11 @@ model AuditLog {
   action     String
   entityType String
   entityId   String
+  metadata   Json?
   timestamp  DateTime @default(now())
 
   @@index([entityType, entityId])
+  @@index([timestamp])
 }
 
 // --- Real-Life Problem Tables ---

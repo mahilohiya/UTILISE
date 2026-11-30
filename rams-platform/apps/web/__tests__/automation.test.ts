@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { calculateFine, computeDemandAlerts } from "../lib/automation/fines";
 import { can } from "../lib/rbac";
+import { validateEnv } from "../lib/env";
 
 describe("calculateFine", () => {
   const rule = { perDayAmount: 5, gracePeriodDays: 2, maxFineCap: 500 };
@@ -19,7 +20,7 @@ describe("calculateFine", () => {
 
   it("caps at maxFineCap", () => {
     const due = new Date("2026-01-01");
-    const returned = new Date("2026-03-01");
+    const returned = new Date("2026-06-01");
     expect(calculateFine(due, returned, rule)).toBe(500);
   });
 });
@@ -50,5 +51,26 @@ describe("RBAC can()", () => {
 
   it("superadmin can do everything", () => {
     expect(can({ id: "1", role: "SUPERADMIN" }, "delete", "User")).toBe(true);
+  });
+});
+
+describe("validateEnv()", () => {
+  it("rejects weak dev-secret in production", () => {
+    expect(() =>
+      validateEnv({
+        NODE_ENV: "production",
+        DATABASE_URL: "postgresql://u:p@localhost:5432/db",
+        AUTH_SECRET: "dev-secret-change-in-production",
+      })
+    ).toThrow(/AUTH_SECRET/);
+  });
+
+  it("accepts strong secret in production", () => {
+    const env = validateEnv({
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://u:p@localhost:5432/db",
+      AUTH_SECRET: "9f8e7d6c5b4a3210fedcba9876543210",
+    });
+    expect(env.ALLOWED_EMAIL_DOMAIN).toBe("msrit.edu");
   });
 });

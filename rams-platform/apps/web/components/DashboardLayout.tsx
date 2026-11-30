@@ -21,7 +21,7 @@ const NAV_ITEMS: Record<string, { label: string; icon: React.ReactNode; href: st
   STUDENT: [
     { label: "Overview", icon: <LayoutDashboard className="h-5 w-5" />, href: "/dashboard/student" },
     { label: "Catalog", icon: <Library className="h-5 w-5" />, href: "/catalog" },
-    { label: "Notifications", icon: <Bell className="h-5 w-5" />, href: "/dashboard/student/notifications" },
+    { label: "Notifications", icon: <Bell className="h-5 w-5" />, href: "/dashboard/notifications" },
   ],
   LIBRARIAN: [
     { label: "Overview", icon: <LayoutDashboard className="h-5 w-5" />, href: "/dashboard/librarian" },
@@ -98,7 +98,7 @@ export default function DashboardLayout({
             <span>Search catalog...</span>
           </Link>
           <div className="flex items-center gap-4">
-            <Link href={`/dashboard/${role.toLowerCase()}/notifications`} className="relative p-2 rounded-lg hover:bg-slate-50">
+            <Link href="/dashboard/notifications" className="relative p-2 rounded-lg hover:bg-slate-50">
               <Bell className="h-5 w-5 text-slate-500" />
               {unreadCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 h-4 w-4 bg-red-500 rounded-full text-[10px] font-bold text-white flex items-center justify-center">
